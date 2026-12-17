@@ -4,12 +4,14 @@
   "private": true,
   "description": "A local-first Steam achievement and statistics manager",
   "type": "module",
+  "main": "out/main/index.cjs",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "steam:diagnostics": "npm run build --silent && node dist/src/steam/diagnostics.js",
-    "steam:diagnostics:probe": "npm run build --silent && node dist/src/steam/diagnostics.js --probe-library",
+    "steam:diagnostics": "tsc && node dist/src/steam/cli.js",
+    "steam:diagnostics:probe": "tsc && node dist/src/steam/cli.js --probe-library",
+    "steam:read": "tsc && node dist/src/steam/liveReadCli.js",
     "test": "vitest run",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "node -e \"console.error('Electron foundation is Phase 2; no E2E suite exists yet.'); process.exit(1)\"",
@@ -17,23 +19,35 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
-    "dev": "node -e \"console.error('Electron foundation is Phase 2; use npm run steam:diagnostics for Phase 1.'); process.exit(1)\"",
-    "dev:mock": "node -e \"console.error('Mock application mode is Phase 2 and has not been implemented yet.'); process.exit(1)\"",
+    "build": "electron-vite build",
+    "dev": "electron-vite dev --watch",
+    "dev:mock": "electron-vite dev --watch -- --mock",
+    "electron:install": "install-electron",
     "package": "node -e \"console.error('Packaging is Phase 6 and has not been configured yet.'); process.exit(1)\""
   },
   "dependencies": {
+    "@mdi/js": "^7.4.47",
     "koffi": "3.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@swc/core": "^1.16.31",
     "@types/node": "26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.0",
+    "electron-vite": "^6.0.0",
     "eslint": "10.17.0",
     "prettier": "3.10.3",
+    "sass": "^1.109.0",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
     "typescript-eslint": "8.57.0",
+    "vite": "^8.4.4",
     "vitest": "5.1.2"
   }
 }

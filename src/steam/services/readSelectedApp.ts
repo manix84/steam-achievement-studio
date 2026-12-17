@@ -1,0 +1,23 @@
+import { runSteamDiagnostics } from '../diagnostics.js';
+import { getCachedGameSchema } from './gameSchema.js';
+
+export const readSelectedApp = async (appId: string | undefined) => {
+  if (!appId || !/^[1-9]\d{0,9}$/.test(appId) || Number(appId) > 0xffffffff) {
+    throw new Error('Supply an explicit Steam App ID');
+  }
+  const diagnostic = await runSteamDiagnostics(false);
+  if (!diagnostic.running || !diagnostic.nativeLibraryPath) {
+    throw new Error(
+      diagnostic.processDetectionError ?? 'Steam must be running with its native library available',
+    );
+  }
+  const schema = await getCachedGameSchema(appId);
+  if (!schema?.achievements.length)
+    throw new Error('Choose a game with cached achievement definitions');
+  const { readLiveAchievements } = await import('../bindings/liveRead.js');
+  return readLiveAchievements(
+    diagnostic.nativeLibraryPath,
+    Number(appId),
+    schema.achievements.map(({ id }) => id),
+  );
+};

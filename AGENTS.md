@@ -1,5 +1,8 @@
 # Repository guidance
 
+- Use Material Design Icons for new UI icons, with SVG icons that inherit `currentColor`.
+- Use smooth transitions for meaningful UI changes, with 200 ms as the base duration. Honour `prefers-reduced-motion` and keep routine updates from shifting the layout abruptly.
+
 - Keep application-owned source in TypeScript unless a documented blocker and explicit approval justify native code.
 - Treat `docs/research/steam-integration.md` and ADR 0001 as the architecture source of truth.
 - Never add or run a real Steam write in normal development or CI. Every real write test requires explicit user approval, an account and App ID check, backup, commit verification and restoration attempt.

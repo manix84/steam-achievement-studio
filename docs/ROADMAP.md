@@ -20,9 +20,11 @@
 
 ## Phase 2 — Electron application foundation
 
-- Initialise Electron Vite, React, SCSS Modules and React Router.
-- Add secure preload/main IPC with Zod validation.
-- Run Steam integration in an Electron utility process or child process.
+- [x] Launch the React and SCSS Modules desktop preview with Electron Vite.
+- [x] Add a sandboxed preload and a sender-checked mode IPC endpoint.
+- [ ] Introduce React Router when the preview gains separate pages.
+- [ ] Validate structured IPC data with Zod as endpoints are added.
+- Run Steam discovery in an Electron utility process with report validation and a timeout. Extend the process as live Steam capabilities are validated.
 - Implement native, mock and offline providers and clearly label mock mode.
 - Build the accessible application shell.
 
@@ -44,4 +46,4 @@ Validate native dependency packaging; build signed/unsigned artefacts truthfully
 
 ## Phase 7 — Extended compatibility
 
-Validate Flatpak Steam and Steam Deck desktop mode, then investigate macOS without advertising support prematurely.
+Validate Flatpak Steam and Steam Deck desktop mode. Track Windows, macOS and Linux desktop builds separately from live Steam capability and installer validation on each platform.

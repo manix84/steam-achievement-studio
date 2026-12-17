@@ -1,5 +1,4 @@
 import { steamDiagnosticSchema, protocolVersion } from '../shared/schemas/steamProtocol.js';
-import { probeNativeLibrary } from './bindings/libraryProbe.js';
 import { getPlatformSteamPaths } from './platforms/index.js';
 import {
   detectSteamProcess,
@@ -18,7 +17,7 @@ export const runSteamDiagnostics = async (
   ]);
   const probe =
     probeLibrary && nativeLibraryPath !== null
-      ? probeNativeLibrary(nativeLibraryPath)
+      ? (await import('./bindings/libraryProbe.js')).probeNativeLibrary(nativeLibraryPath)
       : { status: 'not-requested' as const, error: null };
 
   return steamDiagnosticSchema.parse({
@@ -54,18 +53,3 @@ export const runSteamDiagnostics = async (
     ],
   });
 };
-
-const main = async (): Promise<void> => {
-  const probeLibrary = process.argv.includes('--probe-library');
-  const diagnostic = await runSteamDiagnostics(probeLibrary);
-  process.stdout.write(`${JSON.stringify(diagnostic, null, 2)}\n`);
-};
-
-const entryPath = process.argv[1];
-if (entryPath !== undefined && import.meta.url === `file://${entryPath}`) {
-  void main().catch((error: unknown) => {
-    const message = error instanceof Error ? error.message : 'Unknown diagnostics error';
-    process.stderr.write(`Steam diagnostics failed: ${message}\n`);
-    process.exitCode = 1;
-  });
-}
