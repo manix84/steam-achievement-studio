@@ -1,0 +1,39 @@
+{
+  "name": "steam-achievement-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first Steam achievement and statistics manager",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "steam:diagnostics": "npm run build --silent && node dist/src/steam/diagnostics.js",
+    "steam:diagnostics:probe": "npm run build --silent && node dist/src/steam/diagnostics.js --probe-library",
+    "test": "vitest run",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "node -e \"console.error('Electron foundation is Phase 2; no E2E suite exists yet.'); process.exit(1)\"",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "dev": "node -e \"console.error('Electron foundation is Phase 2; use npm run steam:diagnostics for Phase 1.'); process.exit(1)\"",
+    "dev:mock": "node -e \"console.error('Mock application mode is Phase 2 and has not been implemented yet.'); process.exit(1)\"",
+    "package": "node -e \"console.error('Packaging is Phase 6 and has not been configured yet.'); process.exit(1)\""
+  },
+  "dependencies": {
+    "koffi": "3.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.57.0",
+    "vitest": "5.1.2"
+  }
+}
