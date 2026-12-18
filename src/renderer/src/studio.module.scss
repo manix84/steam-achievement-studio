@@ -133,16 +133,90 @@
   outline-offset: 2px;
   z-index: 1;
 }
+.libraryHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+
+  h1 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+  svg {
+    color: var(--accent);
+  }
+}
+
 .libraryListToolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-block-start: 0.85rem;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.75rem 1.25rem;
+
   p {
     margin: 0;
+    color: var(--text-muted);
+  }
+
+  > .theme {
+    margin-inline-start: auto;
   }
 }
+
+.libraryRefresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover:enabled {
+    background: var(--selected);
+    color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.libraryField {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+
+  input,
+  select {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+  }
+}
+
+.libraryNote {
+  margin: 0;
+  padding: 0.55rem 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switch,
   .switch::before {
@@ -158,6 +232,101 @@
   align-items: center;
   overflow: hidden;
 }
+.gameMetadata {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+
+.achievementCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: max-content;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  svg {
+    color: var(--accent);
+  }
+}
+
+.achievementCount[data-unknown='true'] {
+  background: light-dark(#ececed, #292a2c);
+  border-color: light-dark(#b7b8ba, #535558);
+  color: light-dark(#595b5e, #b1b3b6);
+
+  > span,
+  svg {
+    color: inherit;
+  }
+}
+
+@property --sas-achievement-shine {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: -100%;
+}
+
+@keyframes achievementShine {
+  0% {
+    --sas-achievement-shine: -100%;
+  }
+  22%,
+  100% {
+    --sas-achievement-shine: 100%;
+  }
+}
+
+.libraryPanel:has(.achievementCount[data-complete='true']) {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: achievementShine 7s ease-in-out infinite;
+  }
+}
+
+.achievementCount[data-complete='true'] {
+  position: relative;
+  overflow: hidden;
+  border-color: light-dark(#c99d42, #a87c2c);
+  background: light-dark(#f8e7b7, #483618);
+  color: light-dark(#68470c, #ffda89);
+
+  > span,
+  svg {
+    color: inherit;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 36%,
+      rgb(255 248 215 / 32%) 50%,
+      transparent 64%
+    );
+    transform: translateX(var(--sas-achievement-shine));
+  }
+}
+
+.achievementCountLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .gameBanner {
   position: absolute;
   inset: 0;

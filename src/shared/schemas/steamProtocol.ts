@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const liveAchievementReportSchema = z.object({
   appId: z.number().int().positive().max(0xffffffff),
+  accountBinding: z.string().regex(/^[a-f0-9]{64}$/),
+  stats: z.array(z.object({ id: z.string(), value: z.number().nullable() })),
   achievements: z.array(
     z.object({
       id: z.string(),
@@ -11,6 +13,48 @@ export const liveAchievementReportSchema = z.object({
   ),
 });
 export type LiveAchievementReport = z.infer<typeof liveAchievementReportSchema>;
+
+const achievementChangeSchema = z
+  .object({
+    id: z
+      .string()
+      .min(1)
+      .max(255)
+      .refine((value) => !value.includes('\0')),
+    original: z.boolean(),
+    desired: z.boolean(),
+  })
+  .refine(({ original, desired }) => original !== desired);
+const statChangeSchema = z
+  .object({
+    id: z
+      .string()
+      .min(1)
+      .max(255)
+      .refine((id) => !id.includes('\0')),
+    original: z.number(),
+    desired: z.number(),
+  })
+  .refine(({ original, desired }) => original !== desired);
+export type StatChange = z.infer<typeof statChangeSchema>;
+
+export const achievementWriteSchema = z
+  .object({
+    appId: z
+      .string()
+      .regex(/^[1-9]\d{0,9}$/)
+      .refine((id) => Number(id) <= 0xffffffff),
+    accountBinding: z.string().regex(/^[a-f0-9]{64}$/),
+    changes: z.array(achievementChangeSchema).max(100),
+    statChanges: z.array(statChangeSchema).max(100).optional(),
+  })
+  .refine(
+    ({ changes, statChanges = [] }) =>
+      changes.length + statChanges.length > 0 &&
+      new Set(changes.map(({ id }) => id)).size === changes.length &&
+      new Set(statChanges.map(({ id }) => id)).size === statChanges.length,
+  );
+export type AchievementWrite = z.infer<typeof achievementWriteSchema>;
 
 export const protocolVersion = '0.1.0' as const;
 

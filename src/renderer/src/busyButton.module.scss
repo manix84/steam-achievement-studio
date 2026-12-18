@@ -1,0 +1,47 @@
+.button {
+  position: relative;
+
+  &[aria-busy='true'] {
+    cursor: wait;
+  }
+
+  &[aria-busy='true'] .label {
+    opacity: 0.22;
+  }
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: opacity 180ms ease;
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  width: 1rem;
+  height: 1rem;
+  box-sizing: border-box;
+  margin: auto;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 750ms linear infinite;
+  pointer-events: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    transition: none;
+  }
+  .spinner {
+    animation: none;
+  }
+}

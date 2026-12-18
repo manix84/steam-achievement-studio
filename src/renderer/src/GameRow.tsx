@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { mdiImageOutline } from '@mdi/js';
+import { AchievementCount, type AchievementTotals } from './AchievementCount.js';
 import styles from './studio.module.scss';
 
 export const GameRow = ({
   appId,
   name,
   online,
+  achievementTotals,
   onSelect,
 }: {
   appId: string;
   name: string | null;
   online: boolean;
+  achievementTotals: AchievementTotals | undefined;
   onSelect: (artwork: string | null) => void;
 }) => {
   const row = useRef<HTMLLIElement>(null);
@@ -75,7 +78,10 @@ export const GameRow = ({
       >
         {name ?? 'Unknown Steam app'}
       </button>
-      <span>{appId}</span>
+      <div className={styles.gameMetadata}>
+        <span>{appId}</span>
+        <AchievementCount totals={achievementTotals} />
+      </div>
     </li>
   );
 };

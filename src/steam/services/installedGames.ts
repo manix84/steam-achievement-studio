@@ -33,7 +33,7 @@ export const parseSteamFile = (source: string): KeyValues => {
   return readObject(0);
 };
 
-const readSteamFile = async (path: string) => {
+export const readSteamFile = async (path: string) => {
   const file = await open(path, 'r');
   try {
     const { size } = await file.stat();
