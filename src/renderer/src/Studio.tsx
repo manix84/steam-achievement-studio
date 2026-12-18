@@ -579,20 +579,14 @@ export const Studio = () => {
           Steam Achievement Studio
         </strong>
         <span>{mode === 'mock' ? 'Mock mode · Sample data' : 'Local mode'}</span>
-        <button
-          className={styles.debugButton}
-          type={'button'}
-          onClick={() => {
-            setPreferences('general');
-          }}
-        >
-          Preferences
-        </button>
         <HeaderControls
           online={online}
           theme={theme}
           onOnlineChange={setOnline}
           onThemeChange={setTheme}
+          onOpenPreferences={() => {
+            setPreferences('general');
+          }}
         />
       </header>
       {preferences && (

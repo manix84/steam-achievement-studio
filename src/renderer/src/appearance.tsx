@@ -1,4 +1,4 @@
-import { mdiMonitor, mdiWeatherNight, mdiWhiteBalanceSunny } from '@mdi/js';
+import { mdiCogOutline, mdiMonitor, mdiWeatherNight, mdiWhiteBalanceSunny } from '@mdi/js';
 import styles from './studio.module.scss';
 
 const themes = [
@@ -19,6 +19,7 @@ interface HeaderControlsProps {
   theme: Theme;
   onOnlineChange: (value: boolean) => void;
   onThemeChange: (value: Theme) => void;
+  onOpenPreferences: () => void;
 }
 
 export const HeaderControls = ({
@@ -26,6 +27,7 @@ export const HeaderControls = ({
   theme,
   onOnlineChange,
   onThemeChange,
+  onOpenPreferences,
 }: HeaderControlsProps) => (
   <div className={styles.controls}>
     <label className={styles.network}>
@@ -59,5 +61,17 @@ export const HeaderControls = ({
         </button>
       ))}
     </div>
+    <button
+      className={styles.preferencesButton}
+      type={'button'}
+      title={'Preferences'}
+      aria-label={'Preferences'}
+      aria-haspopup={'dialog'}
+      onClick={onOpenPreferences}
+    >
+      <svg aria-hidden={true} viewBox={'0 0 24 24'} width={18} height={18}>
+        <path fill={'currentColor'} d={mdiCogOutline} />
+      </svg>
+    </button>
   </div>
 );

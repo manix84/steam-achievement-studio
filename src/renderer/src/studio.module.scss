@@ -68,14 +68,20 @@
   gap: 0.9rem;
   margin-inline-start: auto;
 }
-.debugButton {
-  padding: 0.3rem 0.65rem;
+.preferencesButton {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 32px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 8px;
   background: var(--surface);
-  color: var(--text);
-  font: inherit;
+  color: var(--text-muted);
   cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+  }
 }
 .network {
   display: flex;
@@ -142,7 +148,8 @@
   }
 }
 .switch:focus-visible,
-.theme button:focus-visible {
+.theme button:focus-visible,
+.preferencesButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   z-index: 1;
