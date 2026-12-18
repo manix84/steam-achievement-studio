@@ -1,3 +1,5 @@
+import { mdiMonitor, mdiWeatherNight, mdiWhiteBalanceSunny } from '@mdi/js';
+import { useEffect, useState } from 'react';
 import libraryDark from '../../public/Screenshot 2026-12-18 at 16.25.03.png';
 import commitDark from '../../public/Screenshot 2026-12-18 at 16.26.25.png';
 import gameDark from '../../public/Screenshot 2026-12-18 at 16.26.29.png';
@@ -8,7 +10,64 @@ import commitLight from '../../public/Screenshot 2026-12-18 at 16.31.07.png';
 import aboutLight from '../../public/Screenshot 2026-12-18 at 16.33.55.png';
 import appIcon from '../../src/main/assets/app-icon.png';
 
+const themeOptions = [
+  { value: 'light', label: 'Light mode', icon: mdiWhiteBalanceSunny },
+  { value: 'dark', label: 'Dark mode', icon: mdiWeatherNight },
+  { value: 'system', label: 'System mode', icon: mdiMonitor },
+] as const;
+
+type Theme = (typeof themeOptions)[number]['value'];
+const themeKey = 'sas.website.theme';
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
 export function App() {
+  const [theme, setTheme] = useState<Theme>(() => {
+    const stored = localStorage.getItem(themeKey);
+    return stored === 'light' || stored === 'dark' ? stored : 'system';
+  });
+  const [systemDark, setSystemDark] = useState(systemTheme.matches);
+  const dark = theme === 'system' ? systemDark : theme === 'dark';
+  const game = dark ? gameDark : gameLight;
+  const screenshots = [
+    {
+      image: dark ? libraryDark : libraryLight,
+      caption: 'Library and completion counts',
+      alt: 'Searchable Steam library with artwork and completion counts',
+    },
+    {
+      image: game,
+      caption: 'Progress and pending changes',
+      alt: 'Achievement details showing progress, rarity and staged edits',
+    },
+    {
+      image: dark ? commitDark : commitLight,
+      caption: 'Reviewing a commit',
+      alt: 'Confirmation dialog listing changes before committing to Steam',
+    },
+    {
+      image: dark ? aboutDark : aboutLight,
+      caption: 'Preferences and appearance',
+      alt: 'The About page in the Preferences window',
+    },
+  ];
+
+  useEffect(() => {
+    const update = (event: MediaQueryListEvent) => {
+      setSystemDark(event.matches);
+    };
+    systemTheme.addEventListener('change', update);
+    return () => {
+      systemTheme.removeEventListener('change', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#101722' : '#f3f6fa');
+  }, [dark]);
+
   return (
     <>
       <header className={'site-header'}>
@@ -24,6 +83,25 @@ export function App() {
               Download
             </a>
           </nav>
+          <div className={'theme-selector'} role={'group'} aria-label={'Theme'}>
+            {themeOptions.map(({ value, label, icon }) => (
+              <button
+                key={value}
+                type={'button'}
+                aria-label={label}
+                aria-pressed={theme === value}
+                title={label}
+                onClick={() => {
+                  setTheme(value);
+                  localStorage.setItem(themeKey, value);
+                }}
+              >
+                <svg aria-hidden={true} viewBox={'0 0 24 24'} width={18} height={18}>
+                  <path fill={'currentColor'} d={icon} />
+                </svg>
+              </button>
+            ))}
+          </div>
         </div>
       </header>
       <main>
@@ -53,7 +131,7 @@ export function App() {
           </div>
           <figure className={'hero-screen'}>
             <img
-              src={gameDark}
+              src={game}
               width={1550}
               height={1262}
               fetchPriority={'high'}
@@ -92,57 +170,14 @@ export function App() {
         <section id={'screenshots'} className={'section shell'}>
           <h2>A closer look</h2>
           <div className={'gallery'}>
-            <figure>
-              <a href={libraryDark}>
-                <picture>
-                  <source media={'(prefers-color-scheme: light)'} srcSet={libraryLight} />
-                  <img
-                    loading={'lazy'}
-                    src={libraryDark}
-                    alt={'Searchable Steam library with artwork and completion counts'}
-                  />
-                </picture>
-              </a>
-              <figcaption>Library and completion counts</figcaption>
-            </figure>
-            <figure>
-              <a href={gameLight}>
-                <img
-                  loading={'lazy'}
-                  src={gameLight}
-                  alt={
-                    'Achievement details in light mode with progress, rarity, locks and an inline slider'
-                  }
-                />
-              </a>
-              <figcaption>Progress and pending changes</figcaption>
-            </figure>
-            <figure>
-              <a href={commitDark}>
-                <picture>
-                  <source media={'(prefers-color-scheme: light)'} srcSet={commitLight} />
-                  <img
-                    loading={'lazy'}
-                    src={commitDark}
-                    alt={'Confirmation dialog listing changes before committing to Steam'}
-                  />
-                </picture>
-              </a>
-              <figcaption>Reviewing a commit</figcaption>
-            </figure>
-            <figure>
-              <a href={aboutDark}>
-                <picture>
-                  <source media={'(prefers-color-scheme: light)'} srcSet={aboutLight} />
-                  <img
-                    loading={'lazy'}
-                    src={aboutDark}
-                    alt={'The About page in the Preferences window'}
-                  />
-                </picture>
-              </a>
-              <figcaption>Preferences and appearance</figcaption>
-            </figure>
+            {screenshots.map(({ image, caption, alt }) => (
+              <figure key={caption}>
+                <a href={image}>
+                  <img loading={'lazy'} src={image} alt={alt} />
+                </a>
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
           </div>
         </section>
         <section id={'download'} className={'section shell download'}>
