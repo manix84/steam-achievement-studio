@@ -24,7 +24,8 @@
     "dev:mock": "electron-vite dev --watch -- --mock",
     "electron:install": "install-electron",
     "package": "npm run build && electron-builder --publish never",
-    "build:site": "node scripts/build-site.mjs"
+    "build:site": "tsc --noEmit -p website/tsconfig.json && vite build --config website/vite.config.ts",
+    "dev:site": "vite --config website/vite.config.ts"
   },
   "dependencies": {
     "@mdi/js": "^7.4.47",

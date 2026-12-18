@@ -5,7 +5,6 @@ export default tseslint.config(
   { ignores: ['coverage/**', 'dist/**', 'out/**', 'node_modules/**', '*.js'] },
   eslint.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
-  { ...tseslint.configs.disableTypeChecked, files: ['scripts/**/*.mjs'] },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
