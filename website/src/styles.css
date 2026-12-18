@@ -70,7 +70,18 @@ figure {
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  .site-header {
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
 }
 .header-inner {
   display: flex;
@@ -230,7 +241,7 @@ nav .nav-download {
 .section {
   border-top: 1px solid var(--line);
   padding-block: clamp(2.6rem, 6vw, 5rem);
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 6rem;
 }
 .section h2 {
   margin-bottom: 1.5rem;
@@ -332,6 +343,9 @@ figcaption {
   }
 }
 @media (max-width: 670px) {
+  .section {
+    scroll-margin-top: 8rem;
+  }
   .header-inner {
     flex-wrap: wrap;
   }

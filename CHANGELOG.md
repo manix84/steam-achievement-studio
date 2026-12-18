@@ -6,6 +6,7 @@ All notable changes will be documented here. The project follows semantic versio
 
 - Rebuilt the project website with Vite, React and TypeScript.
 - Added Light, Dark and System themes to the website, with matching previews and a saved preference.
+- Made the website header sticky with a frosted-glass background.
 - Moved Preferences beside the theme selector and replaced the text button with a gear icon.
 
 ## 0.1.0
