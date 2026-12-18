@@ -5,6 +5,8 @@ Steam Achievement Studio (SAS) is an early-stage, open-source project exploring 
 > [!IMPORTANT]
 > SAS is a source-based desktop preview. Native Steam achievement and statistic reads and commits currently run on macOS. The local library, cached views and optional Steam Web API features are separate from native access.
 
+[Project website](https://manix84.github.io/steam-achievement-studio/) · [Desktop downloads](https://github.com/manix84/steam-achievement-studio/releases/latest)
+
 ## Run the desktop preview
 
 ```sh
@@ -13,9 +15,9 @@ npm run electron:install
 npm run dev:mock
 ```
 
-Mock mode loads sample games and achievements. Use `npm run dev` to scan the local Steam library automatically. Open **Debug** for installation details. **Refresh all** reads the local library and cached achievement counts without activating games.
+Mock mode loads sample games and achievements. Use `npm run dev` to scan the local Steam library automatically. Click the version in **Preferences** seven times to unlock **Debugging**, where you can view and refresh Steam diagnostics. **Refresh all** reads the local library and cached achievement counts without activating games.
 
-Windows, macOS and Linux are desktop targets. The CI matrix covers build and CLI checks. Installers are not configured yet.
+Desktop downloads are available for Windows and Linux x64 and for Apple silicon and Intel Macs. The CI matrix covers build and CLI checks.
 
 The header defaults to **Offline** and **System** theme. Offline uses Steam’s local files and SAS’s saved snapshots. Online fills missing artwork and global unlock percentages from Steam. It can also look up missing achievement counts from public Steam Community data. An optional [Steam Web API key](https://steamcommunity.com/dev/apikey) in **Preferences → Steam** enables owned-game discovery and background achievement-count collection where Steam grants access. SAS keeps the key in operating-system-backed encrypted storage.
 

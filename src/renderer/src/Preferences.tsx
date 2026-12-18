@@ -1,6 +1,19 @@
 import { BusyButton } from './BusyButton.js';
 import { useEffect, useRef, useState } from 'react';
-import { mdiClose, mdiInformationOutline, mdiSteam } from '@mdi/js';
+import {
+  mdiBugOutline,
+  mdiClose,
+  mdiTuneVariant,
+  mdiCodeTags,
+  mdiCogOutline,
+  mdiHeartOutline,
+  mdiInformationOutline,
+  mdiOpenInNew,
+  mdiSteam,
+} from '@mdi/js';
+import { SteamDiagnostics } from './SteamDiagnostics.js';
+import { AppIcon } from './AppIcon.js';
+import type { Theme } from './appearance.js';
 import type { PreferencesLink, PreferencesPage, StudioApi } from '../../shared/studioApi.js';
 import styles from './preferences.module.scss';
 
@@ -10,15 +23,57 @@ const Icon = ({ path }: { path: string }) => (
   </svg>
 );
 
+const pages = [
+  { id: 'general', title: 'General', description: 'Appearance', icon: mdiCogOutline },
+  { id: 'steam', title: 'Steam', description: 'Web API key', icon: mdiSteam },
+  { id: 'advanced', title: 'Advanced', description: 'Developer tools', icon: mdiTuneVariant },
+  { id: 'debugging', title: 'Debugging', description: 'Steam diagnostics', icon: mdiBugOutline },
+  {
+    id: 'about',
+    title: 'About',
+    description: 'Credits, privacy and licences',
+    icon: mdiInformationOutline,
+  },
+] as const;
+
 export const Preferences = ({
   page,
+  localMode,
   onPage,
+  theme,
+  onThemeChange,
   onClose,
 }: {
   page: PreferencesPage;
+  localMode: boolean;
   onPage: (page: PreferencesPage) => void;
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
   onClose: () => void;
 }) => {
+  const [developerMode, setDeveloperMode] = useState(
+    () => localStorage.getItem('studio.developerMode') === 'true',
+  );
+  const [versionClicks, setVersionClicks] = useState(0);
+  const [justUnlocked, setJustUnlocked] = useState(false);
+  const activePage = page === 'debugging' && !developerMode ? 'advanced' : page;
+  const clickVersion = () => {
+    if (developerMode) return;
+    const next = versionClicks + 1;
+    setVersionClicks(next);
+    if (next === 7) {
+      localStorage.setItem('studio.developerMode', 'true');
+      setDeveloperMode(true);
+      setJustUnlocked(true);
+    }
+  };
+  const disableDeveloperMode = () => {
+    localStorage.removeItem('studio.developerMode');
+    setDeveloperMode(false);
+    setVersionClicks(0);
+    setJustUnlocked(false);
+    onPage('advanced');
+  };
   const dialog = useRef<HTMLDialogElement>(null);
   const [settings, setSettings] = useState<Awaited<ReturnType<StudioApi['getPreferences']>>>();
   const [key, setKey] = useState('');
@@ -64,35 +119,66 @@ export const Preferences = ({
     >
       <header className={styles.heading}>
         <h1 id={'preferences-title'}>Preferences</h1>
-        <button type={'button'} aria-label={'Close preferences'} onClick={onClose}>
+        <button
+          type={'button'}
+          aria-label={'Close preferences'}
+          onClick={() => {
+            dialog.current?.close();
+          }}
+        >
           <Icon path={mdiClose} />
         </button>
       </header>
       <div className={styles.layout}>
-        <nav aria-label={'Preferences pages'}>
-          <button
-            type={'button'}
-            aria-current={page === 'steam' ? 'page' : undefined}
-            onClick={() => {
-              onPage('steam');
-            }}
-          >
-            <Icon path={mdiSteam} /> Steam
-          </button>
-          <button
-            type={'button'}
-            aria-current={page === 'about' ? 'page' : undefined}
-            onClick={() => {
-              onPage('about');
-            }}
-          >
-            <Icon path={mdiInformationOutline} /> About
-          </button>
+        <nav className={styles.navigation} aria-label={'Preferences pages'}>
+          {pages
+            .filter(({ id }) => id !== 'debugging' || developerMode)
+            .map(({ id, title, description, icon }) => (
+              <button
+                key={id}
+                className={id === 'about' ? styles.aboutNav : undefined}
+                type={'button'}
+                aria-current={activePage === id ? 'page' : undefined}
+                onClick={() => {
+                  onPage(id);
+                }}
+              >
+                <Icon path={icon} />
+                <span>
+                  <strong>{title}</strong>
+                  <small>{description}</small>
+                </span>
+              </button>
+            ))}
         </nav>
-        <section className={styles.content}>
-          {page === 'steam' ? (
-            <>
-              <h2>Steam</h2>
+        <section className={styles.content} aria-labelledby={'preferences-page-title'}>
+          <header className={styles.pageHeading}>
+            <h2 id={'preferences-page-title'}>
+              {pages.find(({ id }) => id === activePage)?.title}
+            </h2>
+          </header>
+          <div className={styles.scrollArea} key={activePage}>
+            {activePage === 'general' ? (
+              <div className={styles.card}>
+                <label htmlFor={'preferences-theme'}>
+                  <strong>Appearance</strong>
+                </label>
+                <p>Choose the colour scheme for the app and its icon.</p>
+                <select
+                  id={'preferences-theme'}
+                  value={theme}
+                  onChange={(event) => {
+                    const selected = event.target.value;
+                    if (selected === 'light' || selected === 'dark' || selected === 'system')
+                      onThemeChange(selected);
+                  }}
+                >
+                  <option value={'system'}>System</option>
+                  <option value={'light'}>Light</option>
+                  <option value={'dark'}>Dark</option>
+                </select>
+              </div>
+            ) : activePage === 'steam' ? (
               <form
                 className={styles.card}
                 onSubmit={(event) => {
@@ -156,62 +242,124 @@ export const Preferences = ({
                   </button>
                 </div>
               </form>
-            </>
-          ) : (
-            <>
-              <h2>About</h2>
+            ) : activePage === 'advanced' ? (
               <div className={styles.card}>
-                <button
-                  className={styles.author}
-                  type={'button'}
-                  aria-label={'View Rob’s GitHub profile'}
-                  onClick={() => {
-                    openLink('author');
-                  }}
-                />
-                <h3>Steam Achievement Studio</h3>
+                <h3>Developer mode</h3>
                 <p>
-                  Browse Steam achievements and stats, and review pending edits before committing
-                  them.
+                  {developerMode ? 'Developer mode is enabled.' : 'Developer mode is disabled.'}
                 </p>
-                <dl>
-                  <div>
+                {developerMode && (
+                  <button
+                    type={'button'}
+                    onClick={() => {
+                      onPage('debugging');
+                    }}
+                  >
+                    Open Debugging
+                  </button>
+                )}
+              </div>
+            ) : activePage === 'debugging' ? (
+              <SteamDiagnostics localMode={localMode} onDisable={disableDeveloperMode} />
+            ) : (
+              <>
+                <div className={styles.aboutHero}>
+                  <div className={styles.aboutArtwork}>
+                    <AppIcon theme={theme} size={138} />
+                    <button
+                      className={styles.author}
+                      type={'button'}
+                      aria-label={'View Rob’s GitHub profile'}
+                      onClick={() => {
+                        openLink('author');
+                      }}
+                    />
+                  </div>
+                  <h3>Steam Achievement Studio</h3>
+                  <p>A local-first desktop app for Steam achievements and statistics.</p>
+                  <dl>
                     <dt>Version</dt>
                     <dd>{settings?.version ?? '—'}</dd>
-                  </div>
-                  <div>
+                    <dt>Desktop targets</dt>
+                    <dd>Windows, macOS and Linux</dd>
                     <dt>Built by</dt>
-                    <dd>Rob</dd>
+                    <dd>Rob Taylor</dd>
+                    <dt>Licence</dt>
+                    <dd>MIT</dd>
+                  </dl>
+                  <div className={styles.aboutCopy}>
+                    <p>
+                      Browse your Steam library, track achievement progress, and review supported
+                      changes before committing them to Steam. Native editing is currently available
+                      on macOS.
+                    </p>
+                    <p>
+                      Snapshots and preferences stay on your computer. Online mode requests data
+                      from Steam, and the optional Web API key is stored using your system’s secure
+                      credential storage.
+                    </p>
                   </div>
-                  <div>
-                    <dt>Privacy</dt>
-                    <dd>Local snapshots, optional Steam requests</dd>
+                  <div className={styles.actions}>
+                    <button
+                      className={styles.primary}
+                      type={'button'}
+                      onClick={() => {
+                        openLink('source');
+                      }}
+                    >
+                      <Icon path={mdiOpenInNew} /> View source
+                    </button>
+                    <button
+                      type={'button'}
+                      onClick={() => {
+                        openLink('sponsor');
+                      }}
+                    >
+                      <Icon path={mdiHeartOutline} /> Sponsor Rob
+                    </button>
                   </div>
-                </dl>
-                <div className={styles.actions}>
-                  <button
-                    type={'button'}
-                    onClick={() => {
-                      openLink('source');
-                    }}
-                  >
-                    View source
-                  </button>
-                  <button
-                    type={'button'}
-                    onClick={() => {
-                      openLink('sponsor');
-                    }}
-                  >
-                    Sponsor Rob
-                  </button>
                 </div>
-              </div>
-            </>
-          )}
-          {message && <p role={'status'}>{message}</p>}
+                <section className={styles.credits}>
+                  <h3>Credits &amp; licences</h3>
+                  <div className={styles.credit}>
+                    <Icon path={mdiSteam} />
+                    <div>
+                      <strong>Steam</strong>
+                      <p>
+                        Steam provides game metadata, artwork, achievements and stats. SAS is an
+                        independent project unaffiliated with Valve.
+                      </p>
+                    </div>
+                  </div>
+                  <div className={styles.credit}>
+                    <Icon path={mdiCodeTags} />
+                    <div>
+                      <strong>Application foundations</strong>
+                      <p>
+                        Built with Electron, React, TypeScript, Vite, Koffi and Material Design
+                        Icons. Dependency licences are available from their respective projects.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+              </>
+            )}
+            {message && <p role={'status'}>{message}</p>}
+          </div>
         </section>
       </div>
+      <footer className={styles.footer}>
+        <button type={'button'} onClick={clickVersion}>
+          Steam Achievement Studio{settings ? ` ${settings.version}` : ''}
+        </button>
+        {(justUnlocked || (!developerMode && versionClicks >= 3)) && (
+          <span className={styles.unlockMessage} role={'status'}>
+            {justUnlocked
+              ? 'Developer mode unlocked'
+              : `${String(7 - versionClicks)} ${versionClicks === 6 ? 'click' : 'clicks'} remaining`}
+          </span>
+        )}
+      </footer>
     </dialog>
   );
 };

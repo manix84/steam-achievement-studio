@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101722" />
+    <meta
+      name="description"
+      content="Browse your Steam library, track achievement progress and review edits before committing them. A local-first desktop app for Windows, macOS and Linux."
+    />
+    <link rel="icon" href="./assets/app-icon.png" type="image/png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>Steam Achievement Studio</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="./">
+          <img src="./assets/app-icon.png" width="44" height="44" alt="" />
+          <span>Steam Achievement Studio</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#screenshots">Screenshots</a>
+          <a class="nav-download" href="#download">Download</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="shell hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Steam achievements.<br /><em>All in one place.</em></h1>
+          <p>
+            Browse your library, see what’s left to unlock, and review changes before committing
+            them to Steam.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#download"
+              >Download SAS <span aria-hidden="true">↓</span></a
+            >
+            <a class="button outline" href="https://github.com/manix84/steam-achievement-studio"
+              >View source <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <p class="hero-platforms">Windows · macOS · Linux</p>
+        </div>
+        <figure class="hero-screen">
+          <img
+            src="./assets/game-dark.png"
+            width="1550"
+            height="1262"
+            fetchpriority="high"
+            alt="Steam Achievement Studio showing Meltopia achievements, rarity and staged edits"
+          />
+        </figure>
+      </section>
+      <section id="features" class="section shell">
+        <h2>From library to last unlock</h2>
+        <div class="features">
+          <article>
+            <h3>Find what’s left</h3>
+            <p>
+              Browse installed and previously played games. Sort by completion to see what’s closest
+              to finished, and compare achievement rarity and progress.
+            </p>
+          </article>
+          <article>
+            <h3>Review edits before committing</h3>
+            <p>
+              On supported macOS systems, stage locks, unlocks and eligible stat changes. SAS backs
+              up the original values and checks Steam’s response after committing.
+            </p>
+          </article>
+          <article>
+            <h3>Keep a local snapshot</h3>
+            <p>
+              Browse saved achievement data offline. Online mode adds artwork and global rarity. An
+              optional Steam Web API key can fill gaps in your library and counts.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="screenshots" class="section shell">
+        <h2>A closer look</h2>
+        <div class="gallery">
+          <figure>
+            <a href="./assets/library-dark.png">
+              <picture
+                ><source
+                  media="(prefers-color-scheme: light)"
+                  srcset="./assets/library-light.png" />
+                <img
+                  loading="lazy"
+                  src="./assets/library-dark.png"
+                  alt="Searchable Steam library with artwork and completion counts"
+              /></picture>
+            </a>
+            <figcaption>Library and completion counts</figcaption>
+          </figure>
+          <figure>
+            <a href="./assets/game-light.png"
+              ><img
+                loading="lazy"
+                src="./assets/game-light.png"
+                alt="Achievement details in light mode with progress, rarity, locks and an inline slider"
+            /></a>
+            <figcaption>Progress and pending changes</figcaption>
+          </figure>
+          <figure>
+            <a href="./assets/commit-dark.png">
+              <picture
+                ><source media="(prefers-color-scheme: light)" srcset="./assets/commit-light.png" />
+                <img
+                  loading="lazy"
+                  src="./assets/commit-dark.png"
+                  alt="Confirmation dialog listing changes before committing to Steam"
+              /></picture>
+            </a>
+            <figcaption>Reviewing a commit</figcaption>
+          </figure>
+          <figure>
+            <a href="./assets/about-dark.png">
+              <picture
+                ><source media="(prefers-color-scheme: light)" srcset="./assets/about-light.png" />
+                <img
+                  loading="lazy"
+                  src="./assets/about-dark.png"
+                  alt="The About page in the Preferences window"
+              /></picture>
+            </a>
+            <figcaption>Preferences and appearance</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="download" class="section shell download">
+        <div class="download-heading">
+          <h2>Download Steam Achievement Studio</h2>
+          <a href="https://github.com/manix84/steam-achievement-studio/releases"
+            >All releases <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="downloads">
+          <article>
+            <h3>Windows</h3>
+            <p>64-bit installer</p>
+            <a
+              class="button outline"
+              href="https://github.com/manix84/steam-achievement-studio/releases/latest/download/steam-achievement-studio-win-x64.exe"
+              >Download .exe</a
+            >
+          </article>
+          <article>
+            <h3>macOS</h3>
+            <p>Disk image</p>
+            <div class="mac-links">
+              <a
+                class="button outline"
+                href="https://github.com/manix84/steam-achievement-studio/releases/latest/download/steam-achievement-studio-mac-arm64.dmg"
+                >Apple silicon</a
+              >
+              <a
+                class="button outline"
+                href="https://github.com/manix84/steam-achievement-studio/releases/latest/download/steam-achievement-studio-mac-x64.dmg"
+                >Intel</a
+              >
+            </div>
+          </article>
+          <article>
+            <h3>Linux</h3>
+            <p>64-bit portable application</p>
+            <a
+              class="button outline"
+              href="https://github.com/manix84/steam-achievement-studio/releases/latest/download/steam-achievement-studio-linux-x64.AppImage"
+              >Download AppImage</a
+            >
+          </article>
+        </div>
+        <p class="download-note">
+          Native Steam editing is currently available on macOS. See the
+          <a href="https://github.com/manix84/steam-achievement-studio/releases/latest"
+            >release notes</a
+          >
+          for platform details.
+        </p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="shell">
+        <span>Built by <a href="https://github.com/manix84">Rob Taylor</a> · MIT licence</span>
+        <span>Independent project. Unaffiliated with Valve.</span>
+      </div>
+    </footer>
+  </body>
+</html>

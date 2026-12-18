@@ -1,0 +1,24 @@
+appId: io.github.manix84.steam-achievement-studio
+productName: Steam Achievement Studio
+artifactName: steam-achievement-studio-${os}-${arch}.${ext}
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+  - LICENSE
+icon: src/main/assets/app-icon.png
+asarUnpack:
+  - '**/*.node'
+npmRebuild: false
+mac:
+  category: public.app-category.games
+  identity: '-'
+  hardenedRuntime: false
+  target: dmg
+win:
+  target: nsis
+linux:
+  executableName: steam-achievement-studio
+  category: Game
+  target: AppImage

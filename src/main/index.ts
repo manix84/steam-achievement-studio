@@ -1,3 +1,7 @@
+/// <reference types="electron-vite/node" />
+
+import darkAppIcon from './assets/app-icon.png?asset';
+import lightAppIcon from './assets/app-icon-light.png?asset';
 import {
   getWebAchievements,
   getWebGameSchema,
@@ -20,6 +24,7 @@ import {
   dialog,
   ipcMain,
   Menu,
+  nativeTheme,
   shell,
   type MenuItemConstructorOptions,
   utilityProcess,
@@ -88,8 +93,20 @@ const getDiagnostics = () => {
   return pendingReport;
 };
 
+const currentAppIcon = () => (nativeTheme.shouldUseDarkColors ? darkAppIcon : lightAppIcon);
+
+const updateAppIcon = () => {
+  const icon = currentAppIcon();
+  if (process.platform === 'darwin') {
+    app.dock?.setIcon(icon);
+  } else {
+    for (const window of BrowserWindow.getAllWindows()) window.setIcon(icon);
+  }
+};
+
 const createWindow = async () => {
   const window = new BrowserWindow({
+    icon: currentAppIcon(),
     width: 1040,
     height: 690,
     minWidth: 640,
@@ -128,7 +145,7 @@ const installMenu = () => {
     label: 'Preferences…',
     accelerator: 'CmdOrCtrl+,',
     click: () => {
-      openPreferences('steam');
+      openPreferences('general');
     },
   };
   const about: MenuItemConstructorOptions = {
@@ -162,6 +179,14 @@ const installMenu = () => {
 void app
   .whenReady()
   .then(async () => {
+    updateAppIcon();
+    nativeTheme.on('updated', updateAppIcon);
+    ipcMain.handle('studio:theme', (event, theme: unknown) => {
+      validateSender(event);
+      if (theme !== 'system' && theme !== 'light' && theme !== 'dark')
+        throw new Error('Invalid theme.');
+      nativeTheme.themeSource = theme;
+    });
     const snapshotDirectory = join(app.getPath('userData'), 'achievement-snapshots');
     const webSnapshotDirectory = join(app.getPath('userData'), 'steam-web-cache');
     let webSync: ReturnType<typeof syncSteamWebLibrary> | undefined;

@@ -8,6 +8,9 @@ import type {
 import type { LiveAchievementReport } from '../shared/schemas/steamProtocol.js';
 
 const api: StudioApi = {
+  setTheme: async (theme) => {
+    await ipcRenderer.invoke('studio:theme', theme);
+  },
   syncSteamWeb: async (appIds) =>
     (await ipcRenderer.invoke('studio:sync-steam-web', appIds)) as Awaited<
       ReturnType<StudioApi['syncSteamWeb']>

@@ -59,10 +59,11 @@ export interface CachedAchievementCounts {
   byApp: Record<string, { unlocked: number; total: number; observedAt: number } | undefined>;
 }
 
-export type PreferencesPage = 'steam' | 'about';
+export type PreferencesPage = 'general' | 'steam' | 'advanced' | 'debugging' | 'about';
 export type PreferencesLink = 'steam-key' | 'source' | 'author' | 'sponsor';
 
 export interface StudioApi {
+  setTheme: (theme: 'light' | 'dark' | 'system') => Promise<void>;
   syncSteamWeb: (
     appIds: string[],
   ) => Promise<'done' | 'unavailable' | 'restricted' | 'rate-limited' | 'failed'>;

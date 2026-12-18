@@ -1,3 +1,4 @@
+import { AppIcon } from './AppIcon.js';
 import { BusyButton } from './BusyButton.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -64,7 +65,7 @@ const games: { name: string; sample: SampleData }[] = [
   },
 ];
 
-const LocalLibrary = ({ online, debug }: { online: boolean; debug: boolean }) => {
+const LocalLibrary = ({ online }: { online: boolean }) => {
   const [selected, setSelected] = useState<{
     appId: string;
     name: string;
@@ -291,47 +292,6 @@ const LocalLibrary = ({ online, debug }: { online: boolean; debug: boolean }) =>
       }}
     />
   );
-
-  if (debug) {
-    return (
-      <main className={styles.details}>
-        <h1>Debug</h1>
-        <h2>Steam diagnostics</h2>
-        {refreshButton('Refresh diagnostics')}
-        {loading && <p role={'status'}>Checking Steam…</p>}
-        {failed && <p role={'alert'}>Steam diagnostics failed.</p>}
-        {report && (
-          <>
-            <dl>
-              <dt>Platform</dt>
-              <dd>
-                {report.platform} · {report.architecture}
-              </dd>
-              <dt>Installation</dt>
-              <dd>{report.installationPath ?? 'Not found'}</dd>
-              <dt>Steam process</dt>
-              <dd>
-                {report.processDetectionError ?? (report.running ? 'Running' : 'Not detected')}
-              </dd>
-              <dt>Native library</dt>
-              <dd>{report.nativeLibraryPath ?? 'Not found'}</dd>
-              <dt>Live Steam connection</dt>
-              <dd>{report.capabilities.steamConnection ? 'Available' : 'Unavailable'}</dd>
-              <dt>Skipped library or play history files</dt>
-              <dd>{report.installedLibrary?.skipped ?? 'Unavailable'}</dd>
-            </dl>
-            {report.limitations.length > 0 && (
-              <ul>
-                {report.limitations.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
-      </main>
-    );
-  }
 
   if (selected) {
     return (
@@ -570,13 +530,13 @@ const LocalLibrary = ({ online, debug }: { online: boolean; debug: boolean }) =>
 export const Studio = () => {
   const [preferences, setPreferences] = useState<PreferencesPage>();
   useEffect(() => window.studio.onOpenPreferences(setPreferences), []);
-  const [debug, setDebug] = useState(false);
   const [online, setOnline] = useState(() => localStorage.getItem('studio.online') === 'true');
   const [theme, setTheme] = useState(readTheme);
   const [artworkOnline, setArtworkOnline] = useState(false);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('studio.theme', theme);
+    void window.studio.setTheme(theme).catch(() => undefined);
   }, [theme]);
   useEffect(() => {
     localStorage.setItem('studio.online', String(online));
@@ -614,24 +574,16 @@ export const Studio = () => {
   return (
     <>
       <header className={styles.header}>
-        <strong>Steam Achievement Studio</strong>
+        <strong className={styles.appTitle}>
+          <AppIcon theme={theme} size={34} />
+          Steam Achievement Studio
+        </strong>
         <span>{mode === 'mock' ? 'Mock mode · Sample data' : 'Local mode'}</span>
-        {mode === 'local' && (
-          <button
-            className={styles.debugButton}
-            type={'button'}
-            onClick={() => {
-              setDebug((current) => !current);
-            }}
-          >
-            {debug ? 'Back to library' : 'Debug'}
-          </button>
-        )}
         <button
           className={styles.debugButton}
           type={'button'}
           onClick={() => {
-            setPreferences('steam');
+            setPreferences('general');
           }}
         >
           Preferences
@@ -646,6 +598,9 @@ export const Studio = () => {
       {preferences && (
         <Preferences
           page={preferences}
+          localMode={mode === 'local'}
+          theme={theme}
+          onThemeChange={setTheme}
           onPage={setPreferences}
           onClose={() => {
             setPreferences(undefined);
@@ -654,7 +609,7 @@ export const Studio = () => {
       )}
       {failed && <p role={'alert'}>Could not connect to the desktop process.</p>}
       {!failed && mode === undefined && <p role={'status'}>Starting Studio…</p>}
-      {mode === 'local' && <LocalLibrary online={online && artworkOnline} debug={debug} />}
+      {mode === 'local' && <LocalLibrary online={online && artworkOnline} />}
       {mode === 'mock' && (
         <div className={styles.workspace}>
           <aside className={styles.library} aria-label={'Game library'}>

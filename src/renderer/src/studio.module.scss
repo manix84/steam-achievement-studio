@@ -48,6 +48,20 @@
     color: var(--accent);
   }
 }
+.appTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+
+  picture {
+    flex-shrink: 0;
+  }
+
+  img {
+    display: block;
+  }
+}
+
 .controls {
   display: flex;
   align-items: center;
