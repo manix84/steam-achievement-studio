@@ -63,6 +63,20 @@ jobs:
         shell: bash
         run: |
           version=$(node -p 'require("./package.json").version')
+          notes="$RUNNER_TEMP/changelog-release-notes.md"
+          awk -v version="$version" '
+            /^## / {
+              if (found) exit
+              found = ($2 == version || $2 == "v" version ||
+                       $2 == "[" version "]" || $2 == "[v" version "]")
+              next
+            }
+            found && (started || NF) { started = 1; print }
+          ' CHANGELOG.md > "$notes"
+          if ! test -s "$notes"; then
+            echo "::error::Add a non-empty section for $version to CHANGELOG.md before publishing."
+            exit 1
+          fi
           cd release-assets
           files=(
             steam-achievement-studio-win-x64.exe
@@ -72,4 +86,4 @@ jobs:
           )
           for asset in "${files[@]}"; do test -s "$asset"; done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create "v$version" --target "$GITHUB_SHA" --title "Steam Achievement Studio v$version" --notes-file ../docs/desktop-release.md "${files[@]}" SHA256SUMS.txt
+          gh release create "v$version" --target "$GITHUB_SHA" --title "Steam Achievement Studio v$version" --notes-file "$notes" "${files[@]}" SHA256SUMS.txt
