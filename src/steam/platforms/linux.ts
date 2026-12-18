@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { posix } from 'node:path';
 
 import type { PlatformSteamPaths } from './types.js';
 
@@ -6,10 +6,10 @@ export const getLinuxSteamPaths = (environment: NodeJS.ProcessEnv): PlatformStea
   const home = environment.HOME;
   const installations = home
     ? [
-        join(home, '.steam', 'steam'),
-        join(home, '.local', 'share', 'Steam'),
-        join(home, '.var', 'app', 'com.valvesoftware.Steam', 'data', 'Steam'),
-        join(home, 'snap', 'steam', 'common', '.local', 'share', 'Steam'),
+        posix.join(home, '.steam', 'steam'),
+        posix.join(home, '.local', 'share', 'Steam'),
+        posix.join(home, '.var', 'app', 'com.valvesoftware.Steam', 'data', 'Steam'),
+        posix.join(home, 'snap', 'steam', 'common', '.local', 'share', 'Steam'),
       ]
     : [];
 
