@@ -24,7 +24,7 @@ jobs:
             asset: steam-achievement-studio-mac-x64.dmg
           - os: ubuntu-latest
             args: --linux --x64
-            asset: steam-achievement-studio-linux-x64.AppImage
+            asset: steam-achievement-studio-linux-x86_64.AppImage
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -68,7 +68,7 @@ jobs:
             steam-achievement-studio-win-x64.exe
             steam-achievement-studio-mac-arm64.dmg
             steam-achievement-studio-mac-x64.dmg
-            steam-achievement-studio-linux-x64.AppImage
+            steam-achievement-studio-linux-x86_64.AppImage
           )
           for asset in "${files[@]}"; do test -s "$asset"; done
           sha256sum "${files[@]}" > SHA256SUMS.txt
