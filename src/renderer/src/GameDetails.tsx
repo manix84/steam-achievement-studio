@@ -20,6 +20,7 @@ import {
   mdiRefresh,
   mdiEarth,
   mdiDiamondStone,
+  mdiChevronDown,
 } from '@mdi/js';
 import { sortAchievements, type AchievementSort } from './achievementSort.js';
 import { toggleAchievementDraft } from './achievementDraft.js';
@@ -51,8 +52,9 @@ const Icon = ({ path }: { path: string }) => (
   </svg>
 );
 
-const AchievementList = <T extends { name: string }>({
+const AchievementList = <T extends { name: string; groupId?: string | null }>({
   entries,
+  achievementGroups,
   sort,
   state,
   render,
@@ -60,6 +62,7 @@ const AchievementList = <T extends { name: string }>({
   rarity,
 }: {
   entries: readonly T[];
+  achievementGroups?: readonly { id: string; name: string }[];
   sort: AchievementSort;
   state: (entry: T) => boolean | null;
   render: (entry: T) => ReactNode;
@@ -67,6 +70,42 @@ const AchievementList = <T extends { name: string }>({
   rarity?: (entry: T) => number | undefined;
 }) => {
   if (entries.length === 0) return <p className={styles.cacheNotice}>{empty}</p>;
+  if (achievementGroups?.length) {
+    const declaredIds = new Set(achievementGroups.map(({ id }) => id));
+    const unknownIds = [
+      ...new Set(
+        entries
+          .map(({ groupId }) => groupId)
+          .filter((id): id is string => typeof id === 'string' && !declaredIds.has(id)),
+      ),
+    ];
+    const sets = [
+      { id: null, name: 'Base Game' },
+      ...achievementGroups,
+      ...unknownIds.map((id) => ({ id, name: `Achievement Set ${id}` })),
+    ]
+      .map((group) => ({
+        ...group,
+        entries: entries.filter(({ groupId }) => (groupId ?? null) === group.id),
+      }))
+      .filter(({ entries: setEntries }) => setEntries.length > 0);
+    return (
+      <div className={styles.achievementSets} aria-label={'Achievement sets'}>
+        {sets.map(({ id, name, entries: setEntries }, index) => (
+          <AchievementSet
+            key={id ?? 'base-game'}
+            name={name}
+            entries={setEntries}
+            sort={sort}
+            state={state}
+            {...(rarity && { rarity })}
+            render={render}
+            initiallyOpen={index === 0}
+          />
+        ))}
+      </div>
+    );
+  }
   if (sort !== 'locked-first') {
     return (
       <ul className={styles.rows} aria-label={'Achievements'}>
@@ -74,12 +113,12 @@ const AchievementList = <T extends { name: string }>({
       </ul>
     );
   }
-  const groups = [
+  const stateGroups = [
     { label: 'Locked', icon: mdiLockOutline, value: false },
     { label: 'Unlocked', icon: mdiLockOpenOutline, value: true },
     { label: 'State unavailable', icon: mdiTrophyOutline, value: null },
   ];
-  return groups.map(({ label, icon, value }) => {
+  return stateGroups.map(({ label, icon, value }) => {
     const matches = entries.filter((entry) => state(entry) === value);
     if (matches.length === 0) return null;
     return (
@@ -93,6 +132,66 @@ const AchievementList = <T extends { name: string }>({
       </section>
     );
   });
+};
+
+const AchievementSet = <T extends { name: string; groupId?: string | null }>({
+  name,
+  entries,
+  sort,
+  state,
+  rarity,
+  render,
+  initiallyOpen,
+}: {
+  name: string;
+  entries: readonly T[];
+  sort: AchievementSort;
+  state: (entry: T) => boolean | null;
+  rarity?: (entry: T) => number | undefined;
+  render: (entry: T) => ReactNode;
+  initiallyOpen: boolean;
+}) => {
+  const [open, setOpen] = useState(initiallyOpen);
+  const unlocked = entries.filter((entry) => state(entry) === true).length;
+  const hasKnownState = entries.some((entry) => state(entry) !== null);
+  const percent = entries.length === 0 ? 0 : Math.round((unlocked / entries.length) * 100);
+  return (
+    <details
+      className={styles.achievementSet}
+      open={open}
+      onToggle={(event) => {
+        setOpen(event.currentTarget.open);
+      }}
+    >
+      <summary>
+        <span className={styles.setIdentity}>
+          <Icon path={mdiTrophyOutline} />
+          <span>
+            <strong>{name}</strong>
+            <small>
+              {hasKnownState
+                ? `${String(unlocked)} / ${String(entries.length)} unlocked (${String(percent)}%)`
+                : `${String(entries.length)} achievements`}
+            </small>
+          </span>
+        </span>
+        <progress
+          aria-label={`${name} progress`}
+          value={hasKnownState ? unlocked : 0}
+          max={entries.length || 1}
+        />
+        <Icon path={mdiChevronDown} />
+      </summary>
+      <AchievementList
+        entries={entries}
+        sort={sort}
+        state={state}
+        {...(rarity && { rarity })}
+        empty={'No achievements in this set.'}
+        render={render}
+      />
+    </details>
+  );
 };
 
 const retryDelays = [2, 4, 8] as const;
@@ -534,6 +633,7 @@ export const GameDetails = ({
         <section aria-label={'Cached Steam definitions'}>
           <AchievementList
             entries={cached.schema.achievements}
+            {...(cached.schema.groups && { achievementGroups: cached.schema.groups })}
             sort={sort}
             state={({ id }) => liveStates.get(id)?.unlocked ?? null}
             rarity={({ id }) => rarities.get(id)}

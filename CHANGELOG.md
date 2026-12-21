@@ -9,6 +9,10 @@ All notable changes will be documented here. The project follows semantic versio
 - Made the website header sticky with a frosted-glass background.
 - Moved Preferences beside the theme selector and replaced the text button with a gear icon.
 
+## 0.1.1
+
+- Added Steam achievement sets from local cached metadata, with separate Base Game and named-set progress and collapsible achievement lists.
+
 ## 0.1.0
 
 The first Steam Achievement Studio desktop preview includes a searchable Steam library, completion sorting, locally cached achievement progress, and optional Web API sync.

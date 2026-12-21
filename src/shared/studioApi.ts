@@ -14,6 +14,12 @@ export interface CachedAchievement {
   permission: number | null;
   hidden: boolean;
   progress: { statId: string; min: number; max: number } | null;
+  groupId?: string | null;
+}
+
+export interface CachedAchievementGroup {
+  id: string;
+  name: string;
 }
 
 export interface CachedStat {
@@ -35,6 +41,7 @@ export interface CachedGameDetails {
   writeEnabled: boolean;
   schema: {
     achievements: CachedAchievement[];
+    groups?: CachedAchievementGroup[];
     stats: CachedStat[];
   } | null;
 }
