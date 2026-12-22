@@ -2,6 +2,7 @@ import { app, safeStorage } from 'electron';
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
+import { parseEnv } from 'node:util';
 
 export const secureKeyStorage = async () =>
   (await safeStorage.isAsyncEncryptionAvailable()) &&
@@ -9,7 +10,7 @@ export const secureKeyStorage = async () =>
 
 const keyPath = () => join(app.getPath('userData'), 'steam-api-key.enc');
 
-export const readSteamApiKey = async () => {
+const readSavedKey = async () => {
   if (!(await secureKeyStorage())) return null;
   try {
     const { result: key } = await safeStorage.decryptStringAsync(await readFile(keyPath()));
@@ -18,6 +19,30 @@ export const readSteamApiKey = async () => {
     return null;
   }
 };
+
+const validKey = (value: string | undefined) => {
+  const key = value?.trim();
+  return key && /^[a-f0-9]{32}$/i.test(key) ? key : null;
+};
+
+export const resolveSteamApiKey = async () => {
+  const saved = await readSavedKey();
+  if (saved) return { key: saved, source: 'saved' as const };
+
+  const environment = validKey(process.env.STEAM_WEB_API_KEY);
+  if (environment) return { key: environment, source: 'environment' as const };
+
+  const directories = [app.getPath('userData')];
+  if (!app.isPackaged) directories.push(app.getAppPath());
+  for (const directory of directories) {
+    const contents = await readFile(join(directory, '.env'), 'utf8').catch(() => null);
+    const key = contents && validKey(parseEnv(contents).STEAM_WEB_API_KEY);
+    if (key) return { key, source: 'environment' as const };
+  }
+  return { key: null, source: null };
+};
+
+export const readSteamApiKey = async () => (await resolveSteamApiKey()).key;
 
 export const setSteamApiKey = async (value: string | null) => {
   const path = keyPath();

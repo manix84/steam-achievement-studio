@@ -9,9 +9,12 @@ All notable changes will be documented here. The project follows semantic versio
 - Made the website header sticky with a frosted-glass background.
 - Moved Preferences beside the theme selector and replaced the text button with a gear icon.
 
-## 0.1.1
+## 0.1.2
 
 - Added Steam achievement sets from local cached metadata, with separate Base Game and named-set progress and collapsible achievement lists.
+- Made local Steam data the default and clarified what optional Web API access adds.
+- Added support for Steam Web API keys from the environment and local `.env` files. Preferences indicates when a key is configured and explains how saved keys are stored and used.
+- Added a native right-click editing menu to text fields, including the Steam Web API key field.
 
 ## 0.1.0
 
