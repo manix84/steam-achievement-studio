@@ -14,6 +14,12 @@ export interface CachedAchievement {
   permission: number | null;
   hidden: boolean;
   progress: { statId: string; min: number; max: number } | null;
+  groupId?: string | null;
+}
+
+export interface CachedAchievementGroup {
+  id: string;
+  name: string;
 }
 
 export interface CachedStat {
@@ -35,6 +41,7 @@ export interface CachedGameDetails {
   writeEnabled: boolean;
   schema: {
     achievements: CachedAchievement[];
+    groups?: CachedAchievementGroup[];
     stats: CachedStat[];
   } | null;
 }
@@ -69,7 +76,11 @@ export interface StudioApi {
   ) => Promise<'done' | 'unavailable' | 'restricted' | 'rate-limited' | 'failed'>;
   onSteamWebProgress: (callback: (progress: SteamWebSyncProgress) => void) => () => void;
   onOpenPreferences: (callback: (page: PreferencesPage) => void) => () => void;
-  getPreferences: () => Promise<{ version: string; hasKey: boolean; secureStorage: boolean }>;
+  getPreferences: () => Promise<{
+    version: string;
+    keySource: 'saved' | 'environment' | null;
+    secureStorage: boolean;
+  }>;
   setSteamApiKey: (key: string | null) => Promise<void>;
   openPreferencesLink: (link: PreferencesLink) => Promise<void>;
   getCommunityAchievementCount: (appId: string) => Promise<{

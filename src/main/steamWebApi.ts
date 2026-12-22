@@ -149,6 +149,7 @@ const parseWebGameSchema = (data: unknown): CachedGameDetails['schema'] => {
   const definitions = parsed.data.game.availableGameStats;
   const iconFile = (url: string | undefined) => url?.match(/\/([a-f0-9]{40}\.jpg)$/i)?.[1] ?? null;
   return {
+    groups: [],
     achievements: (definitions?.achievements ?? []).map((item) => ({
       id: item.name,
       name: item.displayName || item.name,
@@ -158,6 +159,7 @@ const parseWebGameSchema = (data: unknown): CachedGameDetails['schema'] => {
       lockedIcon: iconFile(item.icongray),
       permission: null,
       progress: null,
+      groupId: null,
     })),
     stats: (definitions?.stats ?? []).map((item) => ({
       id: item.name,

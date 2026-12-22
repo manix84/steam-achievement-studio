@@ -171,6 +171,35 @@
   }
 }
 
+.keyField {
+  position: relative;
+  --key-success: light-dark(#22743f, #77d69a);
+
+  > svg {
+    position: absolute;
+    inset-inline-start: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--key-success);
+    pointer-events: none;
+  }
+
+  &[data-configured='true'] input {
+    padding-inline-start: 2.15rem;
+    border-color: var(--key-success);
+    box-shadow: 0 0 0.45rem color-mix(in srgb, var(--key-success) 36%, transparent);
+  }
+
+  input {
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

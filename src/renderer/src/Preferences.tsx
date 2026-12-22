@@ -2,6 +2,7 @@ import { BusyButton } from './BusyButton.js';
 import { useEffect, useRef, useState } from 'react';
 import {
   mdiBugOutline,
+  mdiCheck,
   mdiClose,
   mdiTuneVariant,
   mdiCodeTags,
@@ -25,7 +26,7 @@ const Icon = ({ path }: { path: string }) => (
 
 const pages = [
   { id: 'general', title: 'General', description: 'Appearance', icon: mdiCogOutline },
-  { id: 'steam', title: 'Steam', description: 'Web API key', icon: mdiSteam },
+  { id: 'steam', title: 'Steam', description: 'Account and Web API', icon: mdiSteam },
   { id: 'advanced', title: 'Advanced', description: 'Developer tools', icon: mdiTuneVariant },
   { id: 'debugging', title: 'Debugging', description: 'Steam diagnostics', icon: mdiBugOutline },
   {
@@ -186,29 +187,50 @@ export const Preferences = ({
                   void saveKey(key);
                 }}
               >
+                <h3>Use the Steam account on this computer</h3>
+                <p>
+                  Studio uses Steam’s local library and saved achievement data by default. Online
+                  mode can also look up public achievement counts.
+                </p>
                 <label htmlFor={'steam-web-api-key'}>
-                  <strong>Steam Web API key</strong>
+                  <strong>Steam Web API key (optional)</strong>
                 </label>
                 <p>
-                  Optional. Online mode uses it to look up missing achievement counts through
-                  Valve’s Web API.
+                  Add your own key for broader online sync, including owned games and achievement
+                  progress. Your key takes priority over automatic access where available.
                 </p>
-                <input
-                  id={'steam-web-api-key'}
-                  type={'password'}
-                  autoComplete={'off'}
-                  spellCheck={false}
-                  value={key}
-                  disabled={busy || !settings?.secureStorage}
-                  placeholder={
-                    settings?.hasKey
-                      ? 'Key saved · Enter a replacement'
-                      : 'Paste your Steam Web API key'
-                  }
-                  onChange={(event) => {
-                    setKey(event.target.value);
-                  }}
-                />
+                <p>
+                  Keys saved in Preferences are stored locally in encrypted storage. Studio uses
+                  your key only to read achievements, game statistics and library information from
+                  Steam for the app.
+                </p>
+                <div className={styles.keyField} data-configured={Boolean(settings?.keySource)}>
+                  {settings?.keySource && <Icon path={mdiCheck} />}
+                  <input
+                    id={'steam-web-api-key'}
+                    type={'password'}
+                    autoComplete={'off'}
+                    spellCheck={false}
+                    aria-describedby={'steam-key-status'}
+                    value={key}
+                    disabled={busy || !settings?.secureStorage}
+                    placeholder={
+                      settings?.keySource ? '••••••••••••••••' : 'Paste your Steam Web API key'
+                    }
+                    onChange={(event) => {
+                      setKey(event.target.value);
+                    }}
+                  />
+                </div>
+                <p id={'steam-key-status'} role={'status'}>
+                  {settings?.keySource === 'saved'
+                    ? 'Key configured in Preferences.'
+                    : settings?.keySource === 'environment'
+                      ? 'Key configured in the environment.'
+                      : settings
+                        ? 'No personal key configured.'
+                        : 'Checking key status…'}
+                </p>
                 {settings && !settings.secureStorage && (
                   <p>Secure credential storage is unavailable on this system.</p>
                 )}
@@ -220,7 +242,7 @@ export const Preferences = ({
                   >
                     Save key
                   </BusyButton>
-                  {settings?.hasKey && (
+                  {settings?.keySource === 'saved' && (
                     <BusyButton
                       type={'button'}
                       busy={keyAction === 'remove'}

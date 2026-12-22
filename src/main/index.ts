@@ -9,7 +9,12 @@ import {
   readWebGameSchema,
 } from './steamWebApi.js';
 import { readOwnedIndex, syncSteamWebLibrary } from './steamWebSync.js';
-import { readSteamApiKey, secureKeyStorage, setSteamApiKey } from './steamApiKey.js';
+import {
+  readSteamApiKey,
+  resolveSteamApiKey,
+  secureKeyStorage,
+  setSteamApiKey,
+} from './steamApiKey.js';
 import type { PreferencesLink, PreferencesPage } from '../shared/studioApi.js';
 import { getCommunityAchievementCount } from './communityAchievements.js';
 import { mergeSnapshotCounts, readGameSnapshot, saveGameSnapshot } from './gameSnapshotCache.js';
@@ -119,6 +124,16 @@ const createWindow = async () => {
     },
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  window.webContents.on('context-menu', (_event, { isEditable, editFlags }) => {
+    if (!isEditable) return;
+    Menu.buildFromTemplate([
+      { role: 'cut', enabled: editFlags.canCut },
+      { role: 'copy', enabled: editFlags.canCopy },
+      { role: 'paste', enabled: editFlags.canPaste },
+      { type: 'separator' },
+      { role: 'selectAll', enabled: editFlags.canSelectAll },
+    ]).popup({ window });
+  });
   window.webContents.on('will-navigate', (event) => {
     event.preventDefault();
   });
@@ -195,7 +210,7 @@ void app
       validateSender(event);
       return {
         version: app.getVersion(),
-        hasKey: Boolean(await readSteamApiKey()),
+        keySource: (await resolveSteamApiKey()).source,
         secureStorage: await secureKeyStorage(),
       };
     });

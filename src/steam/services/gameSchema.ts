@@ -1,7 +1,11 @@
 import { open } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getPlatformSteamPaths } from '../platforms/index.js';
-import type { CachedAchievement, CachedStat } from '../../shared/studioApi.js';
+import type {
+  CachedAchievement,
+  CachedAchievementGroup,
+  CachedStat,
+} from '../../shared/studioApi.js';
 
 const iconFilename = (value: unknown) =>
   typeof value === 'string' && /^[a-f0-9]{40}\.jpg$/i.test(value) ? value : null;
@@ -55,8 +59,15 @@ const parseKeyValues = (data: Buffer) => {
 };
 
 export const parseGameSchema = (data: Buffer, appId: string) => {
-  const definitions = object(object(parseKeyValues(data), appId), 'stats');
+  const game = object(parseKeyValues(data), appId);
+  const definitions = object(game, 'stats');
   if (!definitions) return null;
+  const groups: CachedAchievementGroup[] = [];
+  for (const [id, group] of object(game, 'groups') ?? []) {
+    if (!(group instanceof Map)) continue;
+    const name = text(group, 'name');
+    if (typeof name === 'string' && name) groups.push({ id, name });
+  }
   const achievements: CachedAchievement[] = [];
   const stats: CachedStat[] = [];
   const achievementBits: { group: string; bit: number }[] = [];
@@ -96,6 +107,7 @@ export const parseGameSchema = (data: Buffer, appId: string) => {
       const name = text(display, 'name');
       const description = text(display, 'desc');
       const progress = object(bit, 'progress');
+      const groupId = bit.get('groupid');
       const expression = object(progress, 'value');
       const statId = expression?.get('operand1');
       const min = numeric(progress?.get('min_val'));
@@ -118,6 +130,8 @@ export const parseGameSchema = (data: Buffer, appId: string) => {
           max > min
             ? { statId, min, max }
             : null,
+        groupId:
+          typeof groupId === 'string' || typeof groupId === 'number' ? String(groupId) : null,
       });
     }
   }
@@ -131,6 +145,7 @@ export const parseGameSchema = (data: Buffer, appId: string) => {
   }
   return {
     achievements,
+    groups,
     achievementBits,
     stats: stats.map((stat) => {
       const progressTarget = progressTargets.get(stat.id);
